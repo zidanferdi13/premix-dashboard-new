@@ -1,4 +1,88 @@
-# POS 58mm Printer Setup COM9
+# POS 58mm Printer Setup
+
+Windows: COM port via serialport. Linux (Ubuntu): raw ESC/POS via CUPS (`lp`) atau langsung ke device node.
+
+## Ubuntu 26.04 LTS
+
+### Opsi A — CUPS (recommended, jalan walau device permission berubah)
+
+1. Install CUPS:
+   ```bash
+   sudo apt update && sudo apt install cups
+   ```
+
+2. Daftarkan printer sebagai **raw queue** (ganti `POS58` sesukamu, ini yang dipakai `PRINTER_NAME`):
+   ```bash
+   sudo lpadmin -p POS58 -E -v usb://Unknown/Printer -m raw
+   sudo cupsenable POS58
+   sudo lpadmin -d POS58   # optional: jadikan default
+   ```
+   - `-m raw` wajib: tanpa ini CUPS meraster payload ESC/POS dan hasilnya sampah.
+   - Cari URI device yang benar dengan `sudo lpinfo -v | grep usb`.
+
+3. Cek queue:
+   ```bash
+   lpstat -p POS58
+   lpstat -o          # lihat job tertahan
+   cancel -a POS58    # kosongkan antrean macet
+   ```
+
+4. Test manual:
+   ```bash
+   printf '\x1b@TEST\n\n\n\x1dv\x00' > /tmp/test.bin
+   lp -d POS58 -o raw /tmp/test.bin
+   ```
+
+5. User backend tidak butuh group khusus (CUPS yang menulis ke device). Jika `lp` gagal, cek `journalctl -u cups -n 50`.
+
+### Opsi B — device node langsung (`/dev/usb/lp0`)
+
+Tanpa CUPS, tulis payload langsung:
+
+1. Colok printer, cek device:
+   ```bash
+   ls /dev/usb/lp*        # kosong? printer mungkin bukan USB printer-class; cek `lsusb`, atau pakai mode serial
+   ```
+
+2. Beri akses persisten (udev rule):
+   ```bash
+   sudo bash -c 'cat > /etc/udev/rules.d/99-pos58.rules <<EOF
+   SUBSYSTEM=="usb", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="5720", MODE="0666", GROUP="lp"
+   EOF'
+   # ganti idVendor/idProduct dari: lsusb (mis. 0483:5720)
+   sudo udevadm control --reload && sudo udevadm trigger
+   ```
+   Kalau tidak mau urus lsusb: `sudo usermod -aG lp <user-backend>` lalu logout-login.
+
+3. Test:
+   ```bash
+   printf '\x1b@TEST\n\n\n\x1dv\x00' | sudo tee /dev/usb/lp0
+   ```
+
+### Serial USB (mode `serial`, sama seperti COM di Windows)
+
+Ubuntu tidak punya COM5. Kabel USB-serial muncul sebagai `/dev/ttyUSB0` atau `/dev/ttyACM0`:
+
+```env
+PRINTER_PORT=/dev/ttyUSB0
+```
+
+dan tambahkan user ke group: `sudo usermod -aG dialout <user-backend>` (logout-login).
+
+### Konfigurasi `.env` Ubuntu
+
+```env
+PRINTER_MODE=cups              # cups | device | serial
+PRINTER_NAME=POS58             # nama queue dari lpadmin (mode cups)
+PRINTER_PORT=/dev/usb/lp0      # dipakai mode device/serial
+PRINTER_BAUD_RATE=9600         # hanya mode serial
+RECEIPT_COLUMNS=32
+PRINTER_DEBUG=false
+```
+
+Kalau `PRINTER_MODE` tidak diset: Windows otomatis `windows`, Linux otomatis `cups`.
+
+## Windows
 
 ## Konfigurasi `.env`
 

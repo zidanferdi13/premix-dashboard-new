@@ -1,5 +1,5 @@
 import { createContext, useRef, useState } from 'react'
-import { findMoPlant, nomorMO, refreshDataWeight } from '../services/api'
+import { findMoPlant, findOneWeight, nomorMO, refreshDataWeight } from '../services/api'
 import moment from 'moment'
 
 export const MoContext = createContext(null)
@@ -10,6 +10,7 @@ export function MoProvider({ children }) {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState(null)
     const [historyData, setHistoryData] = useState(null) // data history MO
+    const [batchData, setBatchData] = useState(null) // data timbang per batch (findOneWeight)
     const hasFetched = useRef(false)  // pastikan fetch hanya sekali
 
     const fetchTodayMo = async () => {
@@ -69,6 +70,8 @@ export function MoProvider({ children }) {
         setLoading(true)
         setError(null)
         try {
+            // data per batch untuk Scale Detail; gagal tidak boleh ganggu historyData
+            findOneWeight(trimmed).then((r) => setBatchData(r.data)).catch(() => setBatchData(null))
             const response = await refreshDataWeight(trimmed)
             if (response.status === 200 && response.data) {
                 setHistoryData(response.data)
@@ -91,11 +94,12 @@ export function MoProvider({ children }) {
     const clearMo = () => {
         setMoNumber(null)
         setMoData(null)
+        setBatchData(null)
         setError(null)
     }
 
     return (
-        <MoContext.Provider value={{ moData, moNumber, historyData, loading, error, fetchTodayMo, searchMo, historyMO, clearMo }}>
+        <MoContext.Provider value={{ moData, moNumber, historyData, batchData, loading, error, fetchTodayMo, searchMo, historyMO, clearMo }}>
             {children}
         </MoContext.Provider>
     )

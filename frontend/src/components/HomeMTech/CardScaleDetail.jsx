@@ -1,74 +1,46 @@
 import { FlaskConical } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useMo } from '../../store/useMo'
+import { ADITIF_ENABLED } from '../../constants'
 import './CardScaleDetail.css'
 
+// Kolom tampil. Aditif mati sampai VITE_ADITIF_ENABLED=true.
+// Cocokkan lewat substring product_nrm ("Kapur", "Semen", "Premix Aditif" -> "Aditif").
+const COLUMNS = ['Kapur', 'Semen', ...(ADITIF_ENABLED ? ['Aditif'] : [])]
+
+const toColumn = (name = '') => COLUMNS.find((c) => name.includes(c)) ?? null
+
+const toNumber = (val) => Number(String(val ?? '').replace(',', '.'))
+
+const formatNumber = (val) => {
+    const num = toNumber(val)
+    if (val == null || !Number.isFinite(num)) return '-'
+    return num.toLocaleString('id-ID', {
+        minimumFractionDigits: Number.isInteger(num) ? 0 : 1,
+        maximumFractionDigits: 1
+    })
+}
+
 export function CardScaleDetail() {
-    const { moNumber, moData, historyData } = useMo()
-    const [rows, setRows] = useState([])
+    const { batchData } = useMo()
 
-    const productPriority = useMemo(
-        () => ({
-            'WAN Kapur 200 mesh (CaCO3) Curah': 1,
-            'WAN Semen Abu-abu OPC Tipe I-Curah': 2
-        }),
-        []
-    )
+    // Pivot: 1 baris = 1 seq/batch, kolom = produk
+    const rows = useMemo(() => {
+        const products = [...(batchData?.data?.products || [])]
+            .filter((p) => toNumber(p.qty) > 0)
+            .sort((a, b) => new Date(a.waktu) - new Date(b.waktu))
 
-    const formatNumber = (val) => {
-        const num = Number(val)
-        if (!Number.isFinite(num)) return '-'
-        return num.toLocaleString('id-ID', {
-            minimumFractionDigits: Number.isInteger(num) ? 0 : 1,
-            maximumFractionDigits: 1
-        })
-    }
-
-    const toProductLabel = (name = '') => {
-        if (name.includes('Kapur')) return 'Kapur'
-        if (name.includes('Semen')) return 'Semen'
-        return name || '-'
-    }
-
-    useEffect(() => {
-        if (!moNumber) {
-            setRows([])
-            return
+        const seqPerColumn = {}
+        const byBatch = {}
+        for (const p of products) {
+            const col = toColumn(p.produk_name)
+            if (!col) continue
+            // seq naik per produk, sama dengan logika struk di CardActiveMo
+            const n = (seqPerColumn[col] = (seqPerColumn[col] || 0) + 1)
+            byBatch[n] = { ...byBatch[n], seq: n, [col]: p.qty }
         }
-
-        const historyRows = Array.isArray(historyData?.data) ? historyData.data : []
-
-        if (historyRows.length > 0) {
-            const mapped = historyRows
-                .map((item) => ({
-                    product_nrm: item.product_nrm,
-                    qty_plan: item.qty_plan,
-                    qty_actual: item.qty_actual,
-                    sequence: item.sequence
-                }))
-                .sort((a, b) => {
-                    const pa = productPriority[a.product_nrm] || 99
-                    const pb = productPriority[b.product_nrm] || 99
-                    return pa - pb
-                })
-
-            setRows(mapped)
-            return
-        }
-
-        const detail = Array.isArray(moData?.data?.detail) ? moData.data.detail : []
-        const fallback = detail
-            .filter((item) => productPriority[item.product_nrm])
-            .sort((a, b) => productPriority[a.product_nrm] - productPriority[b.product_nrm])
-            .map((item) => ({
-                product_nrm: item.product_nrm,
-                qty_plan: item.qty_plan,
-                qty_actual: null,
-                sequence: null
-            }))
-
-        setRows(fallback)
-    }, [moNumber, moData, historyData, productPriority])
+        return Object.values(byBatch).sort((a, b) => a.seq - b.seq)
+    }, [batchData])
 
     return (
         <section className="csd-panel">
@@ -87,19 +59,15 @@ export function CardScaleDetail() {
                     <table className="csd-table">
                         <thead>
                             <tr>
-                                <th>Product</th>
-                                <th>Plan</th>
-                                <th>Actual</th>
-                                <th>Sequence</th>
+                                <th>Seq / Batch</th>
+                                {COLUMNS.map((c) => <th key={c}>{c}</th>)}
                             </tr>
                         </thead>
                         <tbody>
-                            {rows.map((row, idx) => (
-                                <tr key={`${row.product_nrm}-${idx}`}>
-                                    <td>{toProductLabel(row.product_nrm)}</td>
-                                    <td>{formatNumber(row.qty_plan)}</td>
-                                    <td>{formatNumber(row.qty_actual)}</td>
-                                    <td>{row.sequence ?? '-'}</td>
+                            {rows.map((row) => (
+                                <tr key={row.seq}>
+                                    <td>{row.seq}</td>
+                                    {COLUMNS.map((c) => <td key={c}>{formatNumber(row[c])}</td>)}
                                 </tr>
                             ))}
                         </tbody>

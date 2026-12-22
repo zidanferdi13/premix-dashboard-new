@@ -28,10 +28,16 @@ async function printController(req, res, deps = {}) {
     })
 
     const printerName = process.env.PRINTER_NAME || 'POS104'
-    const printerPort = process.env.PRINTER_PORT || 'COM5'
+    const printerPort = process.env.PRINTER_PORT || (process.platform === 'win32' ? 'COM5' : '/dev/usb/lp0')
     let message = 'Failed to print receipt'
 
-    if (error.message?.includes('OpenPrinter failed')) {
+    if (error.code === 'ENOENT' && error.syscall === 'spawn lp') {
+      message = 'Command `lp` not found. Install CUPS: sudo apt install cups'
+    } else if (error.message?.includes('CUPS')) {
+      message = `CUPS printer ${printerName} failed. Check: lpstat -p ${printerName} (queue must be raw, printer enabled).`
+    } else if (error.code === 'EACCES' || error.code === 'EPERM') {
+      message = `No permission on ${printerPort}. Add the service user to group lp/dialout, then re-login.`
+    } else if (error.message?.includes('OpenPrinter failed')) {
       message = `Windows printer ${printerName} not found or unavailable. Check printer name and Print Spooler.`
     } else if (error.message?.includes('StartDocPrinter') || error.message?.includes('WritePrinter')) {
       message = `Windows printer ${printerName} failed to receive RAW print job. Check printer queue and driver.`

@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { CardActiveMo } from '../../components/HomeMTech/CardActiveMo'
 import { CardScale } from '../../components/HomeMTech/CardScale'
 import { CardScaleDetail } from '../../components/HomeMTech/CardScaleDetail'
+import { ModalInputMo } from '../../components/HomeMTech/ModalInputMo'
 import { useMo } from '../../store/useMo'
 
 
@@ -58,6 +59,31 @@ export default function HomeMTech() {
     const [dataDetail, setDataDetail] = useState([]);
     const prevMoNumber = useRef(null);
 
+    // Berat masuk tapi belum ada MO aktif -> minta input nomor MO
+    const hasWeight = [newData?.GW1, newData?.GW2].some(w => parseFloat(w) > 0);
+    const [dismissed, setDismissed] = useState(false);
+    useEffect(() => { if (!hasWeight) setDismissed(false); }, [hasWeight]);
+    const showMoModal = hasWeight && !moNumber && !dismissed;
+
+    // Bunyi beep berulang selama modal tampil
+    // ponytail: browser blok audio sebelum ada klik/tekan di halaman; tambah unlock-on-click kalau operator belum pernah berinteraksi
+    useEffect(() => {
+        if (!showMoModal) return;
+        const ctx = new AudioContext();
+        const beep = () => {
+            ctx.resume();
+            const osc = ctx.createOscillator();
+            osc.type = 'square';
+            osc.frequency.value = 880;
+            osc.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.3);
+        };
+        beep();
+        const timer = setInterval(beep, 1500);
+        return () => { clearInterval(timer); ctx.close(); };
+    }, [showMoModal]);
+
     useEffect(() => {
         if (moNumber && historyData && !prevMoNumber.current) {
             const detail = moData?.data?.detail || null;
@@ -80,9 +106,9 @@ export default function HomeMTech() {
                     label="KAPUR"
                     weight={newData?.GW1}
                     cycle={newData?.BC1}
-                    material={dataDetail?.[0]?.product_nrm}
-                    target={dataDetail?.[0]?.qty_plan}
-                    act_qty={historyData?.data?.[0]?.qty_actual}
+                    material={dataDetail?.find(item => item.product_nrm === "WAN Kapur 200 mesh (CaCO3) Curah")?.product_nrm}
+                    target={dataDetail?.find(item => item.product_nrm === "WAN Kapur 200 mesh (CaCO3) Curah")?.qty_plan}
+                    act_qty={historyData?.data?.find(item => item.product_nrm === "WAN Kapur 200 mesh (CaCO3) Curah")?.qty_actual}
                 />
 
                 <div className="cs-divider">
@@ -94,13 +120,14 @@ export default function HomeMTech() {
                     label="SEMEN"
                     weight={newData?.GW2}
                     cycle={newData?.BC2}
-                    material={dataDetail?.[1]?.product_nrm}
-                    target={dataDetail?.[1]?.qty_plan}
-                    act_qty={historyData?.data?.[1]?.qty_actual}
+                    material={dataDetail?.find(item => item.product_nrm === "WAN Semen Abu-abu OPC Tipe I-Curah")?.product_nrm}
+                    target={dataDetail?.find(item => item.product_nrm === "WAN Semen Abu-abu OPC Tipe I-Curah")?.qty_plan}
+                    act_qty={historyData?.data?.find(item => item.product_nrm === "WAN Semen Abu-abu OPC Tipe I-Curah")?.qty_actual}
                 />
             </div>
 
             <CardScaleDetail />
+            {showMoModal && <ModalInputMo onClose={() => setDismissed(true)} />}
         </div>
     )
 }

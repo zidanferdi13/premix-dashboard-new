@@ -5,11 +5,11 @@ const pool = mysql.createPool(config.db)
 
 pool.getConnection()
   .then((conn) => {
-    console.log('[DB] MySQL connected')
+    console.log('[DB] MariaDB connected')
     conn.release()
   })
   .catch((err) => {
-    console.error('[DB] MySQL connection failed:', err.message)
+    console.error('[DB] MariaDB connection failed:', err.message)
   })
 
 module.exports = pool

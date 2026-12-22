@@ -215,6 +215,51 @@ function writeToWindowsPrinter(payload, printerName, isDebugMode = false) {
   })
 }
 
+// Linux: send RAW ESC/POS through a CUPS queue (`lpadmin ... -m raw`).
+function writeToCupsPrinter(payload, printerName, isDebugMode = false) {
+  return new Promise((resolve, reject) => {
+    if (isDebugMode) {
+      console.log(`[PRINTER_CUPS_DEBUG] Would send ${payload.length} bytes to ${printerName}`)
+      return resolve()
+    }
+
+    const child = spawn('lp', ['-d', printerName, '-o', 'raw', '-t', 'Premix Receipt'])
+    let stderr = ''
+    const timeout = setTimeout(() => {
+      child.kill()
+      reject(new Error(`CUPS printer timeout for ${printerName}`))
+    }, 15000)
+
+    child.stderr.on('data', (chunk) => { stderr += chunk.toString() })
+    child.on('error', (error) => {
+      clearTimeout(timeout)
+      reject(error)
+    })
+    child.on('close', (code) => {
+      clearTimeout(timeout)
+      if (code !== 0) {
+        const message = (stderr || `lp exited with code ${code}`).trim()
+        console.error('[PRINTER_CUPS_ERROR]', message)
+        return reject(new Error(`CUPS print failed: ${message}`))
+      }
+      console.log('[PRINTER_CUPS_SEND] Sent payload successfully')
+      resolve()
+    })
+    child.stdin.on('error', () => {}) // surfaced via close code
+    child.stdin.end(payload)
+  })
+}
+
+// Linux: write bytes straight to a device node, e.g. /dev/usb/lp0 (USB printer class).
+async function writeToDevice(payload, devicePath, isDebugMode = false) {
+  if (isDebugMode) {
+    console.log(`[PRINTER_DEVICE_DEBUG] Would send ${payload.length} bytes to ${devicePath}`)
+    return
+  }
+  await fs.promises.writeFile(devicePath, payload)
+  console.log('[PRINTER_DEVICE_SEND] Sent payload successfully')
+}
+
 function writeToSerialPort(payload, printerPort, baudRate, isDebugMode = false, retryCount = 0) {
   return new Promise((resolve, reject) => {
     if (isDebugMode) {
@@ -305,9 +350,10 @@ function writeToSerialPort(payload, printerPort, baudRate, isDebugMode = false, 
 }
 
 async function printReceiptHtml(html, options = {}) {
-  const mode = String(options.mode || process.env.PRINTER_MODE || 'windows').toLowerCase()
+  const isWin = process.platform === 'win32'
+  const mode = String(options.mode || process.env.PRINTER_MODE || (isWin ? 'windows' : 'cups')).toLowerCase()
   const printerName = options.printerName || process.env.PRINTER_NAME || 'POS104'
-  const printerPort = options.printerPort || process.env.PRINTER_PORT || 'COM5'
+  const printerPort = options.printerPort || process.env.PRINTER_PORT || (isWin ? 'COM5' : '/dev/usb/lp0')
   const baudRate = Number(options.baudRate || process.env.PRINTER_BAUD_RATE || 9600)
   const columns = Number(options.columns || process.env.RECEIPT_COLUMNS || 32)
   const isDebugMode = options.debug || process.env.PRINTER_DEBUG === 'true'
@@ -333,6 +379,16 @@ async function printReceiptHtml(html, options = {}) {
     return
   }
 
+  if (mode === 'cups') {
+    await writeToCupsPrinter(payload, printerName, isDebugMode)
+    return
+  }
+
+  if (mode === 'device') {
+    await writeToDevice(payload, printerPort, isDebugMode)
+    return
+  }
+
   if (mode === 'serial') {
     await writeToSerialPort(payload, printerPort, baudRate, isDebugMode)
     return
@@ -346,5 +402,7 @@ module.exports = {
   buildEscPosPayload,
   buildWindowsRawPrintScript,
   printReceiptHtml,
-  writeToWindowsPrinter
+  writeToWindowsPrinter,
+  writeToCupsPrinter,
+  writeToDevice
 }
