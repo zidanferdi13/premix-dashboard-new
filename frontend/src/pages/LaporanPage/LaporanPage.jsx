@@ -66,12 +66,12 @@ function LaporanPage() {
                     <input
                         id="lap-date"
                         type="date"
-                        className="lap-date-input"
+                        className="lap-date-input ui-input"
                         value={tanggal}
                         max={today}
                         onChange={(e) => setTanggal(e.target.value)}
                     />
-                    <button className="lap-btn-fetch" onClick={handleCari} disabled={loading}>
+                    <button className="lap-btn-fetch ui-btn ui-btn--brand" onClick={handleCari} disabled={loading}>
                         <Search size={13} />
                         {loading ? 'Memuat...' : 'Cari'}
                     </button>
