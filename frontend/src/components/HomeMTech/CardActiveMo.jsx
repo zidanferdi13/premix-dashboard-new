@@ -222,7 +222,7 @@ export function CardActiveMo() {
                         <div className="cam-input-row">
                             <input
                                 ref={inputRef}
-                                className={`cam-mo-input${localError ? ' cam-mo-input--error' : ''}`}
+                                className={`ui-input cam-mo-input${localError ? ' cam-mo-input--error' : ''}`}
                                 type="text"
                                 placeholder="Ketik nomor MO..."
                                 value={inputValue}
@@ -231,7 +231,7 @@ export function CardActiveMo() {
                                 disabled={loading}
                             />
                             <button
-                                className="cam-btn cam-btn--search"
+                                className="ui-btn ui-btn--brand cam-btn cam-btn--search"
                                 onClick={handleSearch}
                                 disabled={loading || !inputValue.trim()}
                             >
@@ -245,19 +245,19 @@ export function CardActiveMo() {
             </div>
 
             <div className="cam-actions">
-                <button className="cam-btn cam-btn--refresh" onClick={handleRefresh}>
+                <button className="ui-btn ui-btn--ghost cam-btn cam-btn--refresh" onClick={handleRefresh}>
                     <RefreshCw size={13} />
                     Refresh
                 </button>
-                <button className="cam-btn cam-btn--refresh-mo" onClick={handleRefreshMO} disabled={loadingMO}>
+                <button className="ui-btn ui-btn--ghost cam-btn cam-btn--refresh-mo" onClick={handleRefreshMO} disabled={loadingMO}>
                     <RotateCcw size={13} />
                     {loadingMO ? 'Memuat...' : 'Refresh MO'}
                 </button>
-                <button className="cam-btn cam-btn--reset" onClick={handleReset} disabled={loadingReset}>
+                <button className="ui-btn ui-btn--danger cam-btn cam-btn--reset" onClick={handleReset} disabled={loadingReset}>
                     <Trash2 size={13} />
                     {loadingReset ? 'Mereset...' : 'Reset ALL'}
                 </button>
-                <button className="cam-btn cam-btn--confirm" onClick={handleConfirm} disabled={loadingConfirm}>
+                <button className="ui-btn ui-btn--success cam-btn cam-btn--confirm" onClick={handleConfirm} disabled={loadingConfirm}>
                     <CheckCircle size={13} />
                     {loadingConfirm ? 'Memproses...' : 'Confirm'}
                 </button>

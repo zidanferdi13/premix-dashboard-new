@@ -1,240 +1,168 @@
-/* ============================================================
-   CardScale — Scale Panel  |  tema mengikuti global.css
-   ============================================================ */
+/* CardScale — panel timbangan (kartu putih, arah B) */
 
-/* ── Wrapper — dua panel + divider ───────────────────────── */
 .cs-wrapper {
   display: flex;
   gap: 0;
   min-height: 400px;
-  border-radius: var(--border-radius);
-  background: var(--color-body-bg);
 }
 
-/* ── Panel ────────────────────────────────────────────────── */
 .cs-panel {
   flex: 1;
   display: flex;
   flex-direction: column;
-  background: var(--color-content-bg);
-  border: 1.5px solid var(--color-header-border);
-  border-radius: var(--border-radius);
-  margin: 4px;
-  padding: 18px 20px 14px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  border-top-width: 4px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-5);
 }
 
-/* Tepi panel warna sesuai timbangan */
-.cs-panel--kapur { border-left: 3px solid var(--color-info); }
-.cs-panel--semen { border-left: 3px solid #9b6fd4; }
+/* Garis atas dekoratif: biru logo (kapur) & merah bata logo (semen) */
+.cs-panel--kapur { border-top-color: var(--color-brand); }
+.cs-panel--semen { border-top-color: var(--color-brick); }
 
 /* ── Header ───────────────────────────────────────────────── */
 .cs-panel-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
+  margin-bottom: var(--space-2);
 }
-
-.cs-header-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
+.cs-header-left { display: flex; align-items: center; gap: 8px; }
 
 .cs-label {
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  padding: 2px 9px;
-  border-radius: var(--border-radius-sm);
-  border: 1.5px solid;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
 }
+.cs-label--kapur { color: var(--color-brand-ink); background: var(--color-brand-bg); }
+.cs-label--semen { color: var(--color-brick-ink); background: var(--color-brick-bg); }
 
-.cs-label--kapur {
-  color: var(--color-info);
-  border-color: var(--color-info);
-  background: rgba(41, 128, 185, 0.07);
-}
+.cs-range { font-size: var(--text-sm); color: var(--color-ink-3); }
 
-.cs-label--semen {
-  color: #9b6fd4;
-  border-color: #9b6fd4;
-  background: rgba(155, 111, 212, 0.07);
-}
-
-.cs-range {
-  font-size: 12px;
-  color: var(--color-text-muted);
-}
-
-/* Badge GOYANG */
+/* Badge status (GOYANG / Processing... / Selesai) */
 .cs-status-badge {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 3px 12px;
-  border-radius: 20px;
-  border: 1.5px solid var(--color-brand-accent);
+  border-radius: 999px;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 1px;
-  color: var(--color-brand-accent);
-  background: rgba(230, 126, 34, 0.06);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-brand-ink);
+  background: var(--color-brand-bg);
 }
-
 .cs-status-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--color-brand-accent);
-  box-shadow: 0 0 5px var(--color-brand-accent);
+  background: var(--color-brand);
   animation: cs-blink 1.2s ease-in-out infinite;
 }
-
 @keyframes cs-blink {
   0%, 100% { opacity: 1; }
-  50%       { opacity: 0.25; }
+  50%      { opacity: 0.25; }
 }
 
-/* ── Material label ───────────────────────────────────────── */
+/* ── Material ─────────────────────────────────────────────── */
 .cs-material-label {
   text-align: center;
-  font-size: 12px;
-  color: var(--color-text-muted);
-  letter-spacing: 1.5px;
-  margin: 6px 0 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-ink-2);
+  letter-spacing: 0.04em;
+  margin-top: var(--space-2);
 }
 
-/* ── Weight display ───────────────────────────────────────── */
+/* ── Angka timbangan ──────────────────────────────────────── */
 .cs-weight-area {
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 28px 0;
+  padding: var(--space-6) 0;
 }
+.cs-weight-display { display: flex; align-items: baseline; gap: 2px; }
 
-.cs-weight-display {
-  display: flex;
-  align-items: baseline;
-  gap: 2px;
-}
-
-/* Digit besar LED-style */
 .cs-digits {
-  font-family: 'Courier New', 'Lucida Console', monospace;
-  font-size: 68px;
-  font-weight: 900;
-  letter-spacing: 3px;
+  font-family: var(--font-mono);
+  font-size: 72px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   line-height: 1;
+  color: var(--color-ink);
 }
+.cs-digits--kapur,
+.cs-digits--semen { color: var(--color-ink); }
 
-.cs-digits--kapur { color: var(--color-info); }
-.cs-digits--semen { color: #9b6fd4; }
-
-.cs-dot {
-  font-size: 60px;
-  line-height: 1;
-  display: inline-block;
-  margin: 0 2px;
-}
+.cs-dot { font-size: 64px; line-height: 1; display: inline-block; margin: 0 2px; }
 
 .cs-unit {
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-ink-3);
   margin-left: 6px;
   padding-bottom: 10px;
   align-self: flex-end;
 }
 
 /* ── Target ───────────────────────────────────────────────── */
-.cs-target-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-}
+.cs-target-row { display: flex; align-items: center; gap: 6px; margin-bottom: var(--space-2); }
+.cs-target-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: var(--color-ink-3); }
+.cs-target-dash { color: var(--color-ink-3); font-size: var(--text-sm); }
+.cs-target-value { font-size: var(--text-base); font-weight: 700; color: var(--color-ink-2); font-family: var(--font-mono); }
 
-.cs-target-label {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  color: var(--color-text-muted);
-}
-
-.cs-target-dash {
-  color: var(--color-text-muted);
-  font-size: 12px;
-}
-
-.cs-target-value {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-}
-
-/* ── Progress bar ─────────────────────────────────────────── */
+/* ── Progress ─────────────────────────────────────────────── */
 .cs-progress-track {
   width: 100%;
-  height: 4px;
-  background: var(--color-body-bg);
-  border-radius: 4px;
+  height: 8px;
+  background: var(--color-paper-3);
+  border-radius: 999px;
   overflow: hidden;
-  margin-bottom: 14px;
+  margin-bottom: var(--space-4);
 }
-
-.cs-progress-fill {
-  height: 100%;
-  border-radius: 4px;
-  transition: width 0.4s ease;
-}
-
-.cs-progress-fill--kapur { background: var(--color-info); }
-.cs-progress-fill--semen { background: #9b6fd4; }
+.cs-progress-fill { height: 100%; border-radius: 999px; transition: width var(--dur-slow) var(--ease-out); }
+.cs-progress-fill--kapur { background: var(--color-brand); }
+.cs-progress-fill--semen { background: var(--color-accent-2); }
 
 /* ── Footer ───────────────────────────────────────────────── */
 .cs-panel-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 10px;
-  border-top: 1px solid var(--color-header-border);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-paper-3);
 }
-
-.cs-footer-status {
-  font-size: 11px;
-  color: var(--color-text-muted);
-  font-style: italic;
-}
+.cs-footer-status { font-size: var(--text-sm); color: var(--color-ink-3); font-style: italic; }
 
 .cs-confirm-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--color-text-muted);
-  background: none;
-  border: none;
-  cursor: pointer;
-  transition: color 0.15s;
-  padding: 0;
-  font-family: inherit;
+  color: var(--color-ink-2);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  padding: 5px 12px;
+  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
 }
+.cs-confirm-btn:hover { background: var(--color-brand-bg); border-color: var(--color-brand); color: var(--color-brand-ink); }
 
-.cs-confirm-btn:hover { color: var(--color-brand-accent); }
-
-/* ── Divider vs ───────────────────────────────────────────── */
+/* ── Pemisah vs ───────────────────────────────────────────── */
 .cs-divider {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
+  width: 44px;
   flex-shrink: 0;
   position: relative;
 }
-
 .cs-divider::before {
   content: '';
   position: absolute;
@@ -242,16 +170,23 @@
   bottom: 20px;
   left: 50%;
   width: 1px;
-  background: var(--color-header-border);
+  background: var(--color-rule);
 }
-
 .cs-vs {
-  background: var(--color-body-bg);
-  color: var(--color-text-muted);
+  background: var(--color-page-bg);
+  color: var(--color-ink-3);
   font-size: 10px;
   font-weight: 800;
-  letter-spacing: 1px;
-  padding: 4px 2px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 6px 4px;
   z-index: 1;
   position: relative;
+}
+
+@media (max-width: 900px) {
+  .cs-wrapper { flex-direction: column; }
+  .cs-divider { width: auto; height: 36px; }
+  .cs-divider::before { top: 50%; bottom: auto; left: 20px; right: 20px; width: auto; height: 1px; }
+  .cs-digits { font-size: 56px; }
 }

@@ -1,14 +1,12 @@
-/* ============================================================
-   CardScaleDetail — Formula/Transaction Table
-   ============================================================ */
+/* CardScaleDetail — tabel detail seq/batch (kartu putih, arah B) */
 
 .csd-panel {
   margin-top: 10px;
-  background: var(--color-content-bg);
-  border: 1.5px solid var(--color-header-border);
-  border-left: 3px solid var(--color-brand-accent);
-  border-radius: var(--border-radius);
-  padding: 16px 18px;
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-5);
 }
 
 .csd-header {
@@ -16,80 +14,66 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 12px;
+  margin-bottom: var(--space-3);
 }
 
 .csd-title {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font-size: 14px;
+  gap: 8px;
+  font-size: var(--text-md);
   font-weight: 700;
-  letter-spacing: 0.4px;
-  color: var(--color-text-primary);
+  color: var(--color-brand-ink);
 }
 
 .csd-badge {
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 1.2px;
-  color: var(--color-brand-accent);
-  border: 1.5px solid var(--color-brand-accent);
-  background: rgba(230, 126, 34, 0.07);
-  border-radius: var(--border-radius-sm);
-  padding: 2px 8px;
+  letter-spacing: 0.08em;
+  color: var(--color-brand-ink);
+  background: var(--color-brand-bg);
+  border-radius: 999px;
+  padding: 3px 10px;
 }
 
-.csd-table-wrap {
-  width: 100%;
-  overflow-x: auto;
-}
+.csd-table-wrap { width: 100%; overflow-x: auto; }
 
-.csd-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 520px;
-}
+.csd-table { width: 100%; border-collapse: collapse; min-width: 520px; }
 
 .csd-table thead th {
   text-align: left;
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 700;
-  letter-spacing: 0.8px;
-  color: var(--color-text-secondary);
-  padding: 8px 12px;
-  border-bottom: 2px solid var(--color-text-primary);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+  background: var(--color-paper-2);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-rule);
 }
 
 .csd-table tbody td {
-  font-size: 14px;
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
   font-weight: 600;
-  color: var(--color-text-primary);
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--color-header-border);
+  color: var(--color-ink);
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-paper-3);
 }
-
-.csd-table tbody tr:last-child td {
-  border-bottom: none;
-}
+.csd-table tbody tr:hover { background: var(--color-brand-bg); }
+.csd-table tbody tr:last-child td { border-bottom: none; }
 
 .csd-empty {
-  font-size: 13px;
-  color: var(--color-text-muted);
+  font-size: var(--text-base);
+  color: var(--color-ink-3);
   font-style: italic;
-  padding: 10px 2px 6px;
+  padding: var(--space-4);
+  border: 1px dashed var(--color-rule);
+  border-radius: var(--radius-md);
+  text-align: center;
 }
 
 @media (max-width: 768px) {
-  .csd-panel {
-    padding: 14px 14px;
-  }
-
-  .csd-title {
-    font-size: 13px;
-  }
-
-  .csd-table {
-    min-width: 470px;
-  }
+  .csd-panel { padding: var(--space-4); }
+  .csd-table { min-width: 470px; }
 }
