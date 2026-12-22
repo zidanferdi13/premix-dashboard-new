@@ -39,7 +39,7 @@
   border-radius: var(--radius-sm);
 }
 .cs-label--kapur { color: var(--color-brand-ink); background: var(--color-brand-bg); }
-.cs-label--semen { color: var(--color-brick-ink); background: var(--color-brick-bg); }
+.cs-label--semen { color: var(--color-brand-ink); background: var(--color-brand-bg); }
 
 .cs-range { font-size: var(--text-sm); color: var(--color-ink-3); }
 

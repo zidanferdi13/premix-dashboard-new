@@ -259,6 +259,7 @@
   max-width: 280px;
   padding: 3px 10px;
   border-radius: 999px;
+  color: var(--color-on-brand);
   background: oklch(98.5% 0.01 259 / 0.16);
   font-family: var(--font-mono);
   font-size: var(--text-sm);

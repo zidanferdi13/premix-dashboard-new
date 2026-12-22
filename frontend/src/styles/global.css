@@ -240,8 +240,8 @@ input, select, textarea { font-family: inherit; }
   height: 16px;
   padding: 0 4px;
   border-radius: 8px;
-  background: var(--color-brick);
-  color: #fff;
+  background: var(--color-paper);
+  color: var(--color-brand-ink);
   font-size: 10px;
   font-weight: 700;
   display: flex;

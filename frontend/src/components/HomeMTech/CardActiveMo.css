@@ -70,6 +70,10 @@
 
 .cam-mo-input { width: 220px; height: 34px; font-weight: 600; }
 .cam-mo-input--error { border-color: var(--color-danger); }
+/* di atas slab biru: fokus & error harus terlihat */
+.cam-panel .ui-input:focus { border-color: var(--color-on-brand); box-shadow: 0 0 0 3px oklch(98.5% 0.01 259 / 0.45); }
+.cam-panel .cam-mo-input--error,
+.cam-panel .cam-mo-input--error:focus { border-color: var(--color-danger); box-shadow: 0 0 0 3px oklch(52% 0.18 30 / 0.5); }
 .cam-mo-input:disabled { opacity: 0.5; }
 
 .cam-input-error {
