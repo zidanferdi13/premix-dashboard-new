@@ -27,7 +27,7 @@ function Sidebar() {
     <aside className={`sidebar${collapsed ? ' sidebar--collapsed' : ''}`}>
       {/* Brand */}
       <div className="sidebar-brand">
-        <Factory size={24} className="sidebar-brand-icon" />
+        <img src="/logo/ama.png" alt="PT. Anugerah Mortar Abadi" className="sidebar-brand-logo" />
         {!collapsed && (
           <div className="sidebar-brand-text">
             <span className="sidebar-brand-title">WAN Factory</span>
