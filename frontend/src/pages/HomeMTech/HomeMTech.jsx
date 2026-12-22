@@ -4,66 +4,33 @@ import { CardScale } from '../../components/HomeMTech/CardScale'
 import { CardScaleDetail } from '../../components/HomeMTech/CardScaleDetail'
 import { ModalInputMo } from '../../components/HomeMTech/ModalInputMo'
 import { useMo } from '../../store/useMo'
+import { useScaleStream } from '../../store/useScaleStream'
+import { VARIANT_PRODUCT } from '../../constants'
 
 
 export default function HomeMTech() {
 
-    const [newData, setNewData] = useState();
-    const wsRef = useRef(null);
-    const reconnectTimer = useRef(null);
-    const isMounted = useRef(true);
+    // Data timbangan + cycle diproses di backend; halaman ini cuma menampilkan.
+    const scale = useScaleStream();
 
-    useEffect(() => {
-        isMounted.current = true;
-        const WS_URL = "ws://192.168.5.16:8765";
-        const RECONNECT_DELAY = 3000;
-        const connect = () => {
-            if (!isMounted.current) return;
-            const ws = new WebSocket(WS_URL);
-            wsRef.current = ws;
-            ws.onopen = () => {
-                console.log("WebSocket connected");
-            };
-            ws.onmessage = (event) => {
-                const data = JSON.parse(event.data);
-                handleDataUpdate(data);
-            };
-            ws.onclose = () => {
-                console.log(`WebSocket disconnected, reconnect dalam ${RECONNECT_DELAY / 1000}s...`);
-                if (isMounted.current) {
-                    reconnectTimer.current = setTimeout(connect, RECONNECT_DELAY);
-                }
-            };
-            ws.onerror = () => {
-                ws.close();
-            };
-        };
-        connect();
-        return () => {
-            isMounted.current = false;
-            clearTimeout(reconnectTimer.current);
-            wsRef.current?.close();
-        };
-    }, []);
+    const keywords = Object.values(VARIANT_PRODUCT);
 
-    const handleDataUpdate = (newData) => {
-        setNewData(newData);
-    }
-
-    const keywords = [
-        "WAN Semen Abu-abu OPC Tipe I-Curah",
-        "WAN Kapur 200 mesh (CaCO3) Curah",
-    ];
-
-    const { moNumber, moData, historyData } = useMo();
+    const { moNumber, moData, historyData, searchMo } = useMo();
     const [dataDetail, setDataDetail] = useState([]);
     const prevMoNumber = useRef(null);
 
     // Berat masuk tapi belum ada MO aktif -> minta input nomor MO
-    const hasWeight = [newData?.GW1, newData?.GW2].some(w => parseFloat(w) > 0);
-    const [dismissed, setDismissed] = useState(false);
-    useEffect(() => { if (!hasWeight) setDismissed(false); }, [hasWeight]);
-    const showMoModal = hasWeight && !moNumber && !dismissed;
+    const hasWeight = [scale.GW1, scale.GW2].some(w => parseFloat(w) > 0);
+    // Dismiss terikat ke cycle saat itu: cycle baru / berat balik 0 lalu masuk lagi -> modal muncul lagi
+    const cycleKey = `${scale.BC1 ?? ''},${scale.BC2 ?? ''}`;
+    const [dismissedAt, setDismissedAt] = useState(null);
+    const showMoModal = hasWeight && !moNumber && dismissedAt !== cycleKey;
+
+    // Backend selesai kirim transaksi -> refresh history MO (Scale Detail + progress).
+    // Juga jalan sekali saat halaman dibuka / MO terisi, supaya data sinkron setelah pindah halaman atau F5.
+    useEffect(() => {
+        if (moNumber && (scale.status.kapur === 'Selesai' || scale.status.semen === 'Selesai')) searchMo(moNumber);
+    }, [scale.status.kapur, scale.status.semen, moNumber]);
 
     // Bunyi beep berulang selama modal tampil
     // ponytail: browser blok audio sebelum ada klik/tekan di halaman; tambah unlock-on-click kalau operator belum pernah berinteraksi
@@ -104,11 +71,11 @@ export default function HomeMTech() {
                 <CardScale
                     variant="kapur"
                     label="KAPUR"
-                    weight={newData?.GW1}
-                    cycle={newData?.BC1}
-                    material={dataDetail?.find(item => item.product_nrm === "WAN Kapur 200 mesh (CaCO3) Curah")?.product_nrm}
-                    target={dataDetail?.find(item => item.product_nrm === "WAN Kapur 200 mesh (CaCO3) Curah")?.qty_plan}
-                    act_qty={historyData?.data?.find(item => item.product_nrm === "WAN Kapur 200 mesh (CaCO3) Curah")?.qty_actual}
+                    weight={scale.GW1}
+                    status={scale.status.kapur}
+                    material={dataDetail?.find(item => item.product_nrm === VARIANT_PRODUCT.kapur)?.product_nrm}
+                    target={dataDetail?.find(item => item.product_nrm === VARIANT_PRODUCT.kapur)?.qty_plan}
+                    act_qty={historyData?.data?.find(item => item.product_nrm === VARIANT_PRODUCT.kapur)?.qty_actual}
                 />
 
                 <div className="cs-divider">
@@ -118,16 +85,16 @@ export default function HomeMTech() {
                 <CardScale
                     variant="semen"
                     label="SEMEN"
-                    weight={newData?.GW2}
-                    cycle={newData?.BC2}
-                    material={dataDetail?.find(item => item.product_nrm === "WAN Semen Abu-abu OPC Tipe I-Curah")?.product_nrm}
-                    target={dataDetail?.find(item => item.product_nrm === "WAN Semen Abu-abu OPC Tipe I-Curah")?.qty_plan}
-                    act_qty={historyData?.data?.find(item => item.product_nrm === "WAN Semen Abu-abu OPC Tipe I-Curah")?.qty_actual}
+                    weight={scale.GW2}
+                    status={scale.status.semen}
+                    material={dataDetail?.find(item => item.product_nrm === VARIANT_PRODUCT.semen)?.product_nrm}
+                    target={dataDetail?.find(item => item.product_nrm === VARIANT_PRODUCT.semen)?.qty_plan}
+                    act_qty={historyData?.data?.find(item => item.product_nrm === VARIANT_PRODUCT.semen)?.qty_actual}
                 />
             </div>
 
             <CardScaleDetail />
-            {showMoModal && <ModalInputMo onClose={() => setDismissed(true)} />}
+            {showMoModal && <ModalInputMo onClose={() => setDismissedAt(cycleKey)} />}
         </div>
     )
 }

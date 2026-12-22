@@ -1,5 +1,6 @@
-import { createContext, useRef, useState } from 'react'
-import { findMoPlant, findOneWeight, nomorMO, refreshDataWeight } from '../services/api'
+import { createContext, useEffect, useRef, useState } from 'react'
+import { findMoPlant, findOneWeight, nomorMO, refreshDataWeight, setActiveMo, clearActiveMo } from '../services/api'
+import { VARIANT_PRODUCT } from '../constants'
 import moment from 'moment'
 
 export const MoContext = createContext(null)
@@ -25,6 +26,9 @@ export function MoProvider({ children }) {
             if (response.status === 200 && response.data?.moNumber) {
                 setMoNumber(response.data.moNumber)
                 setMoData(response.data)
+            } else {
+                // UI tidak punya MO aktif -> backend jangan lanjut kirim ke MO lama (tersimpan di DB, selamat dari restart)
+                clearActiveMo().catch((e) => console.error('Gagal clear MO aktif di backend:', e?.message))
             }
         } catch (err) {
             setError('Gagal memuat data MO')
@@ -91,7 +95,26 @@ export function MoProvider({ children }) {
         }
     }
 
+    // Daftarkan MO aktif ke backend tiap moData berubah. Backend idempoten (set lalu clear sisa),
+    // jadi re-sync aman dan menyembuhkan kalau backend sempat mati. Ada di provider (atas Routes): pindah halaman tidak berpengaruh.
+    useEffect(() => {
+        const t_mo_id = moData?.data?.t_mo_id
+        if (!t_mo_id) return
+        const detail = moData.data.detail || []
+        const items = Object.entries(VARIANT_PRODUCT)
+            .map(([variant, product_nrm]) => ({
+                variant,
+                product_nrm,
+                premix_temp_detail_id: detail.find((d) => d.product_nrm === product_nrm)?.premix_temp_detail_id
+            }))
+            .filter((it) => it.premix_temp_detail_id != null)
+            .map((it) => ({ ...it, premix_temp_detail_id: String(it.premix_temp_detail_id) }))
+        setActiveMo({ mo_number: moNumber, t_mo_id: String(t_mo_id), items })
+            .catch((err) => console.error('Gagal daftar MO aktif ke backend:', err?.message))
+    }, [moData])
+
     const clearMo = () => {
+        clearActiveMo().catch((err) => console.error('Gagal clear MO aktif di backend:', err?.message))
         setMoNumber(null)
         setMoData(null)
         setBatchData(null)

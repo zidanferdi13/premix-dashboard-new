@@ -28,6 +28,9 @@ const config = {
   port: Number(process.env.PORT || 3001),
   host: process.env.HOST || '0.0.0.0',
   nodeEnv: process.env.NODE_ENV || 'development',
+  scaleWsUrl: process.env.SCALE_WS_URL || 'ws://192.168.5.16:8765',
+  erpApiUrl: (process.env.ERP_API_URL || 'https://services.ama.id').replace(/\/$/, ''),
+  scaleSettleMs: Number(process.env.SCALE_SETTLE_MS || 3000),
   db: {
     host:       process.env.DB_HOST     || 'localhost',
     port:       Number(process.env.DB_PORT || 3306),

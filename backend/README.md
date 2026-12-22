@@ -13,6 +13,15 @@
 - `GET /health`
 - `GET /api`
 - `POST /print`
+- `GET /scale/stream` (SSE: berat, cycle, status), `GET /scale/state`
+- `POST /scale/active-mo`, `DELETE /scale/active-mo` (frontend daftarkan MO aktif)
+
+## Otomasi cycle timbangan
+
+Backend connect ke WebSocket timbangan, deteksi cycle (`BC1` kapur, `BC2` semen; counter naik terus), tunggu berat stabil, lalu POST transaksi ke ERP. `last_cycle` dipersist di tabel `scale_state` (jalankan `npm run db:migrate`) supaya tidak dobel walau browser pindah halaman atau backend restart. Pesan pertama setelah backend start hanya jadi baseline.
+
+Env: `SCALE_WS_URL` (default `ws://192.168.5.16:8765`), `ERP_API_URL` (default `https://services.ama.id`), `SCALE_SETTLE_MS` (default `3000`).
+Tes lokal tanpa timbangan: `node scripts/fake-scale.js` lalu Enter = 1 cycle Kapur.
 
 ## Print struk POS 58mm
 

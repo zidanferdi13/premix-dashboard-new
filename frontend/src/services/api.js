@@ -1,4 +1,4 @@
-import { API_PRINT_URL, API_BASE_URL } from '../constants'
+import { API_PRINT_URL, API_BASE_URL, API_LOCAL_URL } from '../constants'
 import moment from 'moment';
 import axios from "axios";
 
@@ -46,6 +46,10 @@ export const addTransactionPlant = async (obj) => {
   // const response = await axios.post(`http://localhost:8002/timbangan/addTransactionPlant`, obj);
   return response;
 };
+
+// Daftarkan MO aktif ke backend supaya otomasi cycle tahu kirim ke MO mana
+export const setActiveMo = (obj) => axios.post(`${API_LOCAL_URL}/scale/active-mo`, obj);
+export const clearActiveMo = () => axios.delete(`${API_LOCAL_URL}/scale/active-mo`);
 
 export const printHasil = async (obj) => {
   const response = await axios.post(`${API_PRINT_URL}`, obj);
