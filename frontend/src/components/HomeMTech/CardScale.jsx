@@ -18,8 +18,8 @@ export function CardScale({ variant, label, range, weight, material, target, sta
   const pct = target ? Math.min((parseFloat(act_qty) / parseFloat(target)) * 100, 100) : 0
 
   const { moNumber, moData, searchMo } = useMo()
-  const status = statusTimbangan?.[variant]
   const [statusTimbangan, setStatusTimbangan] = useState({})
+  const status = statusTimbangan?.[variant]
 
   const prevCycle        = useRef(null)
   const lockRef          = useRef(false)
