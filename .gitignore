@@ -50,3 +50,6 @@ backend/bootstrap/cache/
 *.local
 *.bak
 *.tmp
+
+# Visual companion scratch
+.superpowers/

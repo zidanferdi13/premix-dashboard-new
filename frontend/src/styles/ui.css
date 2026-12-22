@@ -1,0 +1,101 @@
+/* Komponen dasar bersama. Hanya pakai token dari tokens.css. */
+
+.ui-card {
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-5);
+}
+.ui-panel {
+  background: var(--color-paper);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+/* ---- Badge ---- */
+.ui-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.ui-badge--brand   { background: var(--color-brand-bg);   color: var(--color-brand-ink); }
+.ui-badge--success { background: var(--color-success-bg); color: var(--color-success-ink); }
+.ui-badge--warning { background: var(--color-warning-bg); color: var(--color-warning-ink); }
+.ui-badge--danger  { background: var(--color-danger-bg);  color: var(--color-danger-ink); }
+.ui-badge--info    { background: var(--color-info-bg);    color: var(--color-info-ink); }
+.ui-badge--muted   { background: var(--color-paper-3);    color: var(--color-ink-2); }
+
+/* ---- Button ---- */
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+}
+.ui-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.ui-btn--brand   { background: var(--color-brand);   color: var(--color-on-brand); }
+.ui-btn--brand:hover:not(:disabled)   { background: var(--color-brand-strong); }
+.ui-btn--ghost   { background: transparent; border-color: var(--color-rule); color: var(--color-ink-2); }
+.ui-btn--ghost:hover:not(:disabled)   { background: var(--color-brand-bg); border-color: var(--color-brand); color: var(--color-brand-ink); }
+.ui-btn--danger  { background: var(--color-danger);  color: #fff; }
+.ui-btn--danger:hover:not(:disabled)  { background: var(--color-danger-ink); }
+.ui-btn--success { background: var(--color-success); color: #fff; }
+.ui-btn--success:hover:not(:disabled) { background: var(--color-success-ink); }
+
+/* ---- Input & label ---- */
+.ui-input {
+  padding: 8px 12px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: var(--text-base);
+  outline: none;
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.ui-input:focus {
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px oklch(44.9% 0.146 259 / 0.15);
+}
+.ui-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+
+/* ---- Table ---- */
+.ui-table { width: 100%; border-collapse: collapse; font-size: var(--text-base); }
+.ui-table th {
+  padding: 10px 14px;
+  text-align: left;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+  border-bottom: 1px solid var(--color-rule);
+  background: var(--color-paper-2);
+}
+.ui-table td { padding: 10px 14px; border-bottom: 1px solid var(--color-paper-3); color: var(--color-ink); }
+.ui-table tbody tr:hover { background: var(--color-brand-bg); }
