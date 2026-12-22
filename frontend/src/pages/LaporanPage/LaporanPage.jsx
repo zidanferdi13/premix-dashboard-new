@@ -162,17 +162,17 @@ function LaporanPage() {
                                             <td>{row.end_process ? formatDate(row.end_process) : '-'}</td>
                                             <td>
                                                 {row.end_process ? (
-                                                    <span className="lap-badge lap-badge--done">
+                                                    <span className="ui-badge ui-badge--success lap-badge lap-badge--done">
                                                         <CheckCircle2 size={11} /> Selesai
                                                     </span>
                                                 ) : (
-                                                    <span className="lap-badge lap-badge--process">
+                                                    <span className="ui-badge ui-badge--warning lap-badge lap-badge--process">
                                                         <Clock size={11} /> Proses
                                                     </span>
                                                 )}
                                             </td>
                                             <td>
-                                                <button className="lap-btn-detail" onClick={() => setSelectedRow(row)}>
+                                                <button className="lap-btn-detail ui-btn ui-btn--ghost" onClick={() => setSelectedRow(row)}>
                                                     <Eye size={13} /> Detail
                                                 </button>
                                             </td>

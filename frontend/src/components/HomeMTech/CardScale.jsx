@@ -18,6 +18,7 @@ export function CardScale({ variant, label, range, weight, material, target, sta
   const pct = target ? Math.min((parseFloat(act_qty) / parseFloat(target)) * 100, 100) : 0
 
   const { moNumber, moData, searchMo } = useMo()
+  const status = statusTimbangan?.[variant]
   const [statusTimbangan, setStatusTimbangan] = useState({})
 
   const prevCycle        = useRef(null)
@@ -92,9 +93,9 @@ export function CardScale({ variant, label, range, weight, material, target, sta
           <span className={`cs-label cs-label--${variant}`}>{label}</span>
           <span className="cs-range">{range}</span>
         </div>
-        <div className="cs-status-badge">
+        <div className={`cs-status-badge${status === 'Selesai' ? ' cs-status-badge--done' : status?.startsWith('Processing') ? ' cs-status-badge--busy' : ''}`}>
           <span className="cs-status-dot" />
-          {statusTimbangan?.[variant] ?? 'GOYANG'}
+          {status ?? 'GOYANG'}
         </div>
       </div>
 

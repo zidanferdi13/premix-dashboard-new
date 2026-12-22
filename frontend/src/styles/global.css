@@ -11,6 +11,7 @@
   --sidebar-width:           248px;
   --sidebar-width-collapsed: 68px;
   --header-height:           60px;
+  --sidebar-brand-h:         64px;   /* tinggi panel logo di sidebar */
 }
 
 body {
@@ -77,14 +78,15 @@ input, select, textarea { font-family: inherit; }
 }
 
 .sidebar-brand-logo {
-  height: 52px;
+  height: 44px;
   width: auto;
   flex-shrink: 0;
   display: block;
 }
 
+.sidebar--collapsed { --sidebar-brand-h: 48px; }
 .sidebar--collapsed .sidebar-brand { justify-content: center; padding: 8px 4px; }
-.sidebar--collapsed .sidebar-brand-logo { height: 38px; }
+.sidebar--collapsed .sidebar-brand-logo { height: 32px; }
 
 .sidebar-brand-text { display: flex; flex-direction: column; min-width: 0; }
 
@@ -107,7 +109,7 @@ input, select, textarea { font-family: inherit; }
 /* Toggle button */
 .sidebar-toggle {
   position: absolute;
-  top: 78px;
+  top: var(--sidebar-brand-h);
   right: -12px;
   width: 24px;
   height: 24px;
@@ -275,55 +277,3 @@ input, select, textarea { font-family: inherit; }
 .header-user-info { display: flex; flex-direction: column; }
 .header-user-name { font-size: 13px; font-weight: 700; color: var(--color-on-brand); }
 .header-user-role { font-size: 11px; color: var(--color-on-brand-2); }
-
-/* ============================================================
-   DASHBOARD CARDS (komponen siap pakai)
-   ============================================================ */
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: var(--space-4);
-  margin-bottom: var(--space-5);
-}
-
-.stat-card {
-  background: var(--color-paper);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-  padding: var(--space-5);
-  border: 1px solid var(--color-rule);
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.stat-card-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.stat-card-icon--blue   { background: var(--color-brand-bg);   color: var(--color-brand-ink); }
-.stat-card-icon--green  { background: var(--color-success-bg); color: var(--color-success-ink); }
-.stat-card-icon--orange { background: var(--color-warning-bg); color: var(--color-warning-ink); }
-.stat-card-icon--red    { background: var(--color-danger-bg);  color: var(--color-danger-ink); }
-
-.stat-card-value { font-size: var(--text-xl); font-weight: 800; color: var(--color-ink); }
-.stat-card-label { font-size: var(--text-sm); color: var(--color-ink-3); margin-top: 2px; }
-
-.panel {
-  background: var(--color-paper);
-  border: 1px solid var(--color-rule);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-  padding: var(--space-5);
-}
-.panel-title {
-  font-size: var(--text-md);
-  font-weight: 700;
-  color: var(--color-ink);
-  margin-bottom: var(--space-4);
-}

@@ -57,6 +57,11 @@
   color: var(--color-brand-ink);
   background: var(--color-brand-bg);
 }
+.cs-status-badge--busy { color: var(--color-warning-ink); background: var(--color-warning-bg); }
+.cs-status-badge--busy .cs-status-dot { background: var(--color-warning); }
+.cs-status-badge--done { color: var(--color-success-ink); background: var(--color-success-bg); }
+.cs-status-badge--done .cs-status-dot { background: var(--color-success); animation: none; }
+
 .cs-status-dot {
   width: 7px;
   height: 7px;
@@ -99,8 +104,6 @@
 }
 .cs-digits--kapur,
 .cs-digits--semen { color: var(--color-ink); }
-
-.cs-dot { font-size: 64px; line-height: 1; display: inline-block; margin: 0 2px; }
 
 .cs-unit {
   font-size: var(--text-lg);

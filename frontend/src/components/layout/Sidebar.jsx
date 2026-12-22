@@ -1,14 +1,5 @@
 import { NavLink } from 'react-router-dom'
-import {
-  LayoutDashboard,
-  Factory,
-  PackageOpen,
-  FlaskConical,
-  BarChart3,
-  Settings,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react'
+import { LayoutDashboard, BarChart3, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useSidebar } from '../../store/SidebarContext'
 
 const menuItems = [
@@ -27,7 +18,7 @@ function Sidebar() {
     <aside className={`sidebar${collapsed ? ' sidebar--collapsed' : ''}`}>
       {/* Brand */}
       <div className="sidebar-brand">
-        <img src="/logo/ama.png" alt="PT. Anugerah Mortar Abadi" className="sidebar-brand-logo" />
+        <img src="/logo/ama-mark.png" alt="AMA" className="sidebar-brand-logo" />
         {!collapsed && (
           <div className="sidebar-brand-text">
             <span className="sidebar-brand-title">WAN Factory</span>

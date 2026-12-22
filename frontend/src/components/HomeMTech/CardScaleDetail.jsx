@@ -2,6 +2,7 @@ import { FlaskConical } from 'lucide-react'
 import { useMemo } from 'react'
 import { useMo } from '../../store/useMo'
 import { ADITIF_ENABLED } from '../../constants'
+import { Badge } from '../common/Ui'
 import './CardScaleDetail.css'
 
 // Kolom tampil. Aditif mati sampai VITE_ADITIF_ENABLED=true.
@@ -49,7 +50,7 @@ export function CardScaleDetail() {
                     <FlaskConical size={17} />
                     Scale Detail
                 </h3>
-                <span className="csd-badge">MO DETAIL</span>
+                <Badge className="csd-badge">MO DETAIL</Badge>
             </header>
 
             {rows.length === 0 ? (
