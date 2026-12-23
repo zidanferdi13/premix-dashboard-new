@@ -3,6 +3,7 @@ import { FileText, X, Printer, Package, Clock, Scale, Hash } from 'lucide-react'
 import { findOneWeight } from '../../services/api'
 import { API_PRINT_URL } from '../../constants'
 import toast from 'react-hot-toast'
+import { isAditif, lotOf } from '../../utils/scaleRows'
 
 // format ISO → "04/05/2026 16:20"
 const formatDate = (iso) => {
@@ -49,7 +50,8 @@ export function ModalDetailMO({ row, onClose }) {
                 const filteredWithSeq = filter_data.map(item => {
                     if (item.produk_name === lastProduct) seq += 1
                     else { seq = 1; lastProduct = item.produk_name }
-                    return { ...item, seq }
+                    // lot aditif: pertahankan seq dari ERP (= nomor baris yang diisi)
+                    return { ...item, seq: isAditif(item.produk_name) ? item.seq : seq }
                 })
 
                 setDetail({ ...raw, products: filteredWithSeq })
@@ -69,7 +71,7 @@ export function ModalDetailMO({ row, onClose }) {
             .filter(i => i.produk_name === 'WAN Semen Abu-abu OPC Tipe I-Curah')
             .reduce((t, i) => t + Number(i.qty), 0)
         const seq_semen = products.filter(i => i.produk_name === 'WAN Semen Abu-abu OPC Tipe I-Curah')
-        const seq_kapur = products.filter(i => i.produk_name !== 'WAN Semen Abu-abu OPC Tipe I-Curah')
+        const seq_kapur = products.filter(i => i.produk_name === 'WAN Kapur 200 mesh (CaCO3) Curah')
 
         const printContents = `
                 <div id="print-area" style="font-size:10px; font-family: monospace">
@@ -174,7 +176,7 @@ export function ModalDetailMO({ row, onClose }) {
                             .filter(i => i.produk_name === 'WAN Semen Abu-abu OPC Tipe I-Curah')
                             .reduce((t, i) => t + Number(i.qty), 0)
                         const seq_semen = products.filter(i => i.produk_name === 'WAN Semen Abu-abu OPC Tipe I-Curah')
-                        const seq_kapur = products.filter(i => i.produk_name !== 'WAN Semen Abu-abu OPC Tipe I-Curah')
+                        const seq_kapur = products.filter(i => i.produk_name === 'WAN Kapur 200 mesh (CaCO3) Curah')
 
                         return (
                             <>
@@ -247,7 +249,7 @@ export function ModalDetailMO({ row, onClose }) {
                                                     <tr key={idx}>
                                                         <td><span className="lap-seq-pill">{p.seq}</span></td>
                                                         <td className="lap-product-cell">{p.produk_name}</td>
-                                                        <td className="lap-table-num lap-qty-cell">{Number(p.qty).toFixed(2)}</td>
+                                                        <td className="lap-table-num lap-qty-cell">{isAditif(p.produk_name) ? `Lot ${lotOf(p) || '-'}` : Number(p.qty).toFixed(2)}</td>
                                                         <td className="lap-time-cell">{p.waktu ? formatDate(p.waktu) : '-'}</td>
                                                     </tr>
                                                 ))}

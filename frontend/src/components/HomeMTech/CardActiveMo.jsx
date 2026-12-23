@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMo } from '../../store/useMo';
 import { resetDataWeight, endProcesWeight, findOneWeight } from '../../services/api';
 import toast from 'react-hot-toast';
+import { isAditif } from '../../utils/scaleRows';
 import { API_BASE_URL, API_PRINT_URL} from '../../constants';
 import { getMO } from '../../services/api';
 
@@ -99,7 +100,8 @@ export function CardActiveMo() {
                     seq = 1;
                     lastProduct = item.produk_name;
                 }
-                return { ...item, seq };
+                // lot aditif: pertahankan seq dari ERP (= nomor baris yang diisi)
+                return { ...item, seq: isAditif(item.produk_name) ? item.seq : seq };
             });
 
             const newData = { ...response.data.data, products: filteredWithSeq };
@@ -115,7 +117,7 @@ export function CardActiveMo() {
                 (item) => item.produk_name === 'WAN Semen Abu-abu OPC Tipe I-Curah'
             );
             const seq_kapur = newData.products.filter(
-                (item) => item.produk_name !== 'WAN Semen Abu-abu OPC Tipe I-Curah'
+                (item) => item.produk_name === 'WAN Kapur 200 mesh (CaCO3) Curah'
             );
 
             const printContents = `
