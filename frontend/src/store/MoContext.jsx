@@ -72,6 +72,7 @@ export function MoProvider({ children }) {
     const refreshBatch = async (t_mo_id) => {
         const response = await findOneWeight(t_mo_id)
         setBatchData(response.data)
+        return response.data
     }
 
     const historyMO = async (t_mo_id) => {

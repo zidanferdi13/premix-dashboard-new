@@ -35,6 +35,27 @@ export function buildScaleRows(products, { aditif }) {
     return Object.values(rows).sort((a, b) => a.seq - b.seq)
 }
 
-// Baris yang lot aditifnya belum diisi, dibatasi target lot MO (target tidak valid = semua baris)
+// Target lot MO. Selain bilangan bulat positif dianggap tidak diketahui (0), supaya tombol tidak hilang diam-diam.
+export const toTarget = (qty) => {
+    const n = toNumber(qty)
+    return Number.isInteger(n) && n > 0 ? n : 0
+}
+
+// Baris yang lot aditifnya belum diisi, dibatasi target lot MO (target tidak diketahui = semua baris)
 export const missingLots = (rows, target) =>
-    rows.filter((r) => !r.Aditif && r.seq <= (Number(target) || Infinity)).length
+    rows.filter((r) => !r.Aditif && r.seq <= (toTarget(target) || Infinity)).length
+
+// Simpan lot lalu baca ulang. Hasil ditentukan dari data ERP, bukan dari POST:
+// ok = lot tampil di barisnya (termasuk POST timeout yang sebenarnya commit), failed = POST gagal,
+// missing = POST sukses tapi lot tidak muncul, stale = tidak bisa baca ulang.
+export async function saveLotFlow(payload, { post, reread }) {
+    let posted = true
+    try { await post(payload) } catch { posted = false }
+
+    let data
+    try { data = await reread() } catch { return { status: 'stale' } }
+
+    const row = buildScaleRows(data?.data?.products, { aditif: true }).find((r) => r.seq === Number(payload.sequence))
+    if (row?.Aditif === payload.nomor_lot) return { status: 'ok', data }
+    return { status: posted ? 'missing' : 'failed', data }
+}

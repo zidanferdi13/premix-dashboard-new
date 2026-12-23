@@ -30,6 +30,7 @@ export const resetDataWeight = async (t_mo_id) => {
 export const findOneWeight = async (t_mo_id) => {
   const response = await axios.get(
     `${API_BASE_URL}/timbangan/findOneWeight?t_mo_id=${t_mo_id}`,
+    { timeout: 10000 },
   );
   return response;
 };

@@ -9,6 +9,8 @@ export function ModalLotAditif({ seq, onSave, onClose }) {
 
     const submit = async () => {
         if (!lot || busy.current) return
+        // Lot yang sudah tersimpan tidak bisa diubah dari sini: minta operator cek salah ketik
+        if (!window.confirm(`Simpan lot "${lot}" untuk seq ${seq}? Tidak bisa diubah.`)) return
         busy.current = true
         setSaving(true)
         try {

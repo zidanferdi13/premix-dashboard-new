@@ -4,7 +4,7 @@ import toast from 'react-hot-toast'
 import { useMo } from '../../store/useMo'
 import { ADITIF_ENABLED } from '../../constants'
 import { addTransactionPlant, recordTransactionLocal } from '../../services/api'
-import { buildScaleRows, findAditifDetail } from '../../utils/scaleRows'
+import { buildScaleRows, findAditifDetail, saveLotFlow, toTarget } from '../../utils/scaleRows'
 import { ModalLotAditif } from './ModalLotAditif'
 import { Badge } from '../common/Ui'
 import './CardScaleDetail.css'
@@ -26,6 +26,7 @@ const formatNumber = (val) => {
 export function CardScaleDetail() {
     const { moData, batchData, refreshBatch } = useMo()
     const [target, setTarget] = useState(null) // { seq, t_mo_id } baris yang sedang diinput lotnya
+    const [blocked, setBlocked] = useState(null) // batchData yang tidak bisa dipercaya setelah simpan bermasalah
 
     // Pivot: 1 baris = 1 seq/batch, kolom = produk
     const rows = useMemo(
@@ -35,10 +36,11 @@ export function CardScaleDetail() {
 
     const t_mo_id = moData?.data?.t_mo_id
     const aditif = findAditifDetail(moData?.data?.detail)
-    const totalLot = Number(aditif?.qty) || 0
+    const totalLot = toTarget(aditif?.qty)
+    const stale = blocked !== null && blocked === batchData // data baru apa pun membuka blokir
     // Saat ganti MO, batchData lama masih tampil: jangan boleh input lot ke baris MO lain
     const fresh = Boolean(t_mo_id) && batchData?.data?.t_mo_id === t_mo_id
-    const canInput = (row) => fresh && aditif?.premix_temp_detail_id != null && row.seq <= (totalLot || Infinity)
+    const canInput = (row) => fresh && !stale && aditif?.premix_temp_detail_id != null && row.seq <= (totalLot || Infinity)
     const modalOpen = target?.t_mo_id === t_mo_id && fresh && !rows.find((r) => r.seq === target?.seq)?.Aditif
 
     const saveLot = async (nomor_lot) => {
@@ -50,19 +52,26 @@ export function CardScaleDetail() {
             sequence: String(target.seq),
             nomor_lot
         }
-        let saved = false
-        try {
-            await addTransactionPlant(payload)
-            saved = true
+        const { status, data } = await saveLotFlow(payload, {
+            post: addTransactionPlant,
+            reread: () => refreshBatch(t_mo_id)
+        })
+
+        if (status === 'ok') {
             toast.success('Lot tersimpan')
             recordTransactionLocal(payload).catch((e) => console.error('Gagal catat lot lokal:', e?.message))
-        } catch {
+        } else if (status === 'failed') {
             toast.error('Gagal simpan lot, cek tabel sebelum input ulang')
+        } else {
+            setBlocked(data ?? batchData)
+            toast.error(status === 'missing'
+                ? `Lot terkirim tapi tidak muncul di seq ${payload.sequence}. Cek ERP, jangan input ulang`
+                : 'Data belum ter-refresh, tekan Muat ulang sebelum input lagi', { duration: 8000 })
         }
-        // Selalu baca ulang: kalau timeout tapi ERP sudah commit, lot tetap muncul
-        await refreshBatch(t_mo_id).catch(() => toast.error('Data belum ter-refresh, tekan Refresh sebelum input lagi'))
-        if (saved) setTarget(null) // ditutup setelah refresh supaya tombolnya tidak bisa diklik lagi
+        setTarget(null) // ditutup setelah baca ulang supaya tombolnya tidak bisa diklik lagi
     }
+
+    const reload = () => refreshBatch(t_mo_id).catch(() => toast.error('Gagal memuat data'))
 
     const header = (c) => c === 'Aditif' && fresh && totalLot
         ? `Aditif ${rows.filter((r) => r.Aditif).length}/${totalLot} lot`
@@ -90,6 +99,7 @@ export function CardScaleDetail() {
                     <FlaskConical size={17} />
                     Scale Detail
                 </h3>
+                {stale && <button className="ui-btn ui-btn--ghost csd-lot-btn" onClick={reload}>Muat ulang</button>}
                 <Badge className="csd-badge">MO DETAIL</Badge>
             </header>
 
