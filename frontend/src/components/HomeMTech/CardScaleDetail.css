@@ -63,6 +63,8 @@
 .csd-table tbody tr:hover { background: var(--color-brand-bg); }
 .csd-table tbody tr:last-child td { border-bottom: none; }
 
+.csd-table .csd-lot-btn { padding: 4px 10px; font-size: var(--text-xs); }
+
 .csd-empty {
   font-size: var(--text-base);
   color: var(--color-ink-3);

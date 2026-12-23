@@ -42,10 +42,13 @@ export const endProcesWeight = async (t_mo_id) => {
 };
 
 export const addTransactionPlant = async (obj) => {
-  const response = await axios.post(`${API_BASE_URL}/timbangan/addTransactionPlant`, obj);
+  const response = await axios.post(`${API_BASE_URL}/timbangan/addTransactionPlant`, obj, { timeout: 10000 });
   // const response = await axios.post(`http://localhost:8002/timbangan/addTransactionPlant`, obj);
   return response;
 };
+
+// Catatan lot aditif di DB lokal (ERP tetap sumber utama)
+export const recordTransactionLocal = (obj) => axios.post(`${API_LOCAL_URL}/timbangan/addTransactionPlant`, obj);
 
 // Daftarkan MO aktif ke backend supaya otomasi cycle tahu kirim ke MO mana
 export const setActiveMo = (obj) => axios.post(`${API_LOCAL_URL}/scale/active-mo`, obj);

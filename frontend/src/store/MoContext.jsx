@@ -68,6 +68,12 @@ export function MoProvider({ children }) {
         }
     }
 
+    // Baca ulang data per batch dan tunggu hasilnya (dipakai setelah simpan lot aditif)
+    const refreshBatch = async (t_mo_id) => {
+        const response = await findOneWeight(t_mo_id)
+        setBatchData(response.data)
+    }
+
     const historyMO = async (t_mo_id) => {
         const trimmed = t_mo_id?.trim()
         if (!trimmed) return { success: false, message: 'Nomor MO kosong' }
@@ -122,7 +128,7 @@ export function MoProvider({ children }) {
     }
 
     return (
-        <MoContext.Provider value={{ moData, moNumber, historyData, batchData, loading, error, fetchTodayMo, searchMo, historyMO, clearMo }}>
+        <MoContext.Provider value={{ moData, moNumber, historyData, batchData, loading, error, fetchTodayMo, searchMo, historyMO, refreshBatch, clearMo }}>
             {children}
         </MoContext.Provider>
     )

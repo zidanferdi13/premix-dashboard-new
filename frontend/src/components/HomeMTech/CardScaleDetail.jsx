@@ -1,15 +1,16 @@
 import { FlaskConical } from 'lucide-react'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import toast from 'react-hot-toast'
 import { useMo } from '../../store/useMo'
 import { ADITIF_ENABLED } from '../../constants'
+import { addTransactionPlant, recordTransactionLocal } from '../../services/api'
+import { buildScaleRows, findAditifDetail } from '../../utils/scaleRows'
+import { ModalLotAditif } from './ModalLotAditif'
 import { Badge } from '../common/Ui'
 import './CardScaleDetail.css'
 
 // Kolom tampil. Aditif mati sampai VITE_ADITIF_ENABLED=true.
-// Cocokkan lewat substring product_nrm ("Kapur", "Semen", "Premix Aditif" -> "Aditif").
 const COLUMNS = ['Kapur', 'Semen', ...(ADITIF_ENABLED ? ['Aditif'] : [])]
-
-const toColumn = (name = '') => COLUMNS.find((c) => name.includes(c)) ?? null
 
 const toNumber = (val) => Number(String(val ?? '').replace(',', '.'))
 
@@ -23,25 +24,64 @@ const formatNumber = (val) => {
 }
 
 export function CardScaleDetail() {
-    const { batchData } = useMo()
+    const { moData, batchData, refreshBatch } = useMo()
+    const [target, setTarget] = useState(null) // { seq, t_mo_id } baris yang sedang diinput lotnya
 
     // Pivot: 1 baris = 1 seq/batch, kolom = produk
-    const rows = useMemo(() => {
-        const products = [...(batchData?.data?.products || [])]
-            .filter((p) => toNumber(p.qty) > 0)
-            .sort((a, b) => new Date(a.waktu) - new Date(b.waktu))
+    const rows = useMemo(
+        () => buildScaleRows(batchData?.data?.products, { aditif: ADITIF_ENABLED }),
+        [batchData]
+    )
 
-        const seqPerColumn = {}
-        const byBatch = {}
-        for (const p of products) {
-            const col = toColumn(p.produk_name)
-            if (!col) continue
-            // seq naik per produk, sama dengan logika struk di CardActiveMo
-            const n = (seqPerColumn[col] = (seqPerColumn[col] || 0) + 1)
-            byBatch[n] = { ...byBatch[n], seq: n, [col]: p.qty }
+    const t_mo_id = moData?.data?.t_mo_id
+    const aditif = findAditifDetail(moData?.data?.detail)
+    const totalLot = Number(aditif?.qty) || 0
+    // Saat ganti MO, batchData lama masih tampil: jangan boleh input lot ke baris MO lain
+    const fresh = Boolean(t_mo_id) && batchData?.data?.t_mo_id === t_mo_id
+    const canInput = (row) => fresh && aditif?.premix_temp_detail_id != null && row.seq <= (totalLot || Infinity)
+    const modalOpen = target?.t_mo_id === t_mo_id && fresh && !rows.find((r) => r.seq === target?.seq)?.Aditif
+
+    const saveLot = async (nomor_lot) => {
+        const payload = {
+            premix_temp_detail_id: String(aditif.premix_temp_detail_id),
+            t_mo_id: String(t_mo_id),
+            product_nrm: aditif.product_nrm,
+            qty: '1',
+            sequence: String(target.seq),
+            nomor_lot
         }
-        return Object.values(byBatch).sort((a, b) => a.seq - b.seq)
-    }, [batchData])
+        let saved = false
+        try {
+            await addTransactionPlant(payload)
+            saved = true
+            toast.success('Lot tersimpan')
+            recordTransactionLocal(payload).catch((e) => console.error('Gagal catat lot lokal:', e?.message))
+        } catch {
+            toast.error('Gagal simpan lot, cek tabel sebelum input ulang')
+        }
+        // Selalu baca ulang: kalau timeout tapi ERP sudah commit, lot tetap muncul
+        await refreshBatch(t_mo_id).catch(() => toast.error('Data belum ter-refresh, tekan Refresh sebelum input lagi'))
+        if (saved) setTarget(null) // ditutup setelah refresh supaya tombolnya tidak bisa diklik lagi
+    }
+
+    const header = (c) => c === 'Aditif' && fresh && totalLot
+        ? `Aditif ${rows.filter((r) => r.Aditif).length}/${totalLot} lot`
+        : c
+
+    const cell = (row, c) => {
+        if (c !== 'Aditif') return formatNumber(row[c])
+        if (row.Aditif) return row.Aditif
+        if (!canInput(row)) return '-'
+        return (
+            <button
+                className="ui-btn ui-btn--ghost csd-lot-btn"
+                aria-label={`Input lot aditif seq ${row.seq}`}
+                onClick={() => setTarget({ seq: row.seq, t_mo_id })}
+            >
+                Input Lot
+            </button>
+        )
+    }
 
     return (
         <section className="csd-panel">
@@ -61,19 +101,23 @@ export function CardScaleDetail() {
                         <thead>
                             <tr>
                                 <th>Seq / Batch</th>
-                                {COLUMNS.map((c) => <th key={c}>{c}</th>)}
+                                {COLUMNS.map((c) => <th key={c}>{header(c)}</th>)}
                             </tr>
                         </thead>
                         <tbody>
                             {rows.map((row) => (
                                 <tr key={row.seq}>
                                     <td>{row.seq}</td>
-                                    {COLUMNS.map((c) => <td key={c}>{formatNumber(row[c])}</td>)}
+                                    {COLUMNS.map((c) => <td key={c}>{cell(row, c)}</td>)}
                                 </tr>
                             ))}
                         </tbody>
                     </table>
                 </div>
+            )}
+
+            {modalOpen && (
+                <ModalLotAditif key={target.seq} seq={target.seq} onSave={saveLot} onClose={() => setTarget(null)} />
             )}
         </section>
     )

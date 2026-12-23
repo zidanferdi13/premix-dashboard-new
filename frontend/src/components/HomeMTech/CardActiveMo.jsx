@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useMo } from '../../store/useMo';
 import { resetDataWeight, endProcesWeight, findOneWeight } from '../../services/api';
 import toast from 'react-hot-toast';
-import { isAditif } from '../../utils/scaleRows';
-import { API_BASE_URL, API_PRINT_URL} from '../../constants';
+import { isAditif, findAditifDetail, buildScaleRows, missingLots } from '../../utils/scaleRows';
+import { API_BASE_URL, API_PRINT_URL, ADITIF_ENABLED } from '../../constants';
 import { getMO } from '../../services/api';
 
 export function CardActiveMo() {
@@ -66,6 +66,14 @@ export function CardActiveMo() {
         }
         setLoadingConfirm(true);
         try {
+            // Setelah Confirm MO hilang dan lot tidak bisa diisi lagi: peringatkan dulu (pakai data terbaru)
+            const aditif = ADITIF_ENABLED && findAditifDetail(moData?.data?.detail);
+            if (aditif) {
+                const latest = await findOneWeight(t_mo_id);
+                const missing = missingLots(buildScaleRows(latest.data.data.products, { aditif: true }), aditif.qty);
+                if (missing && !window.confirm(`${missing} lot aditif belum diisi. Tetap Confirm?`)) return;
+            }
+
             await endProcesWeight(t_mo_id);
 
             const response = await toast.promise(findOneWeight(t_mo_id), {
