@@ -19,4 +19,16 @@ async function addTransactionPlant(payload, { erpApiUrl = require('../config/env
   if (!res.ok) throw new Error(`ERP ${res.status}: ${await res.text().catch(() => '')}`)
 }
 
-module.exports = { addTransactionPlant }
+// Catat lokal hanya setelah ERP sukses. Gagal catat tidak boleh dilempar: caller bisa kirim ulang ke ERP (dobel).
+function withLocalRecord(send, record, log = console.error) {
+  return async (payload) => {
+    await send(payload)
+    try {
+      await record(payload)
+    } catch (err) {
+      log('[LOCAL_RECORD]', err.message)
+    }
+  }
+}
+
+module.exports = { addTransactionPlant, withLocalRecord }

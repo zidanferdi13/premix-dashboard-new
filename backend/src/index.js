@@ -5,7 +5,8 @@ const { registerRoutes } = require('./routes')
 const scaleStore = require('./services/scaleState.store')
 const { createCycleProcessor } = require('./services/cycleProcessor.service')
 const { createScaleStream } = require('./services/scaleStream.service')
-const { addTransactionPlant } = require('./services/erpClient.service')
+const { addTransactionPlant, withLocalRecord } = require('./services/erpClient.service')
+const { insertTransaction } = require('./services/transaction.service')
 
 const app = express()
 
@@ -17,7 +18,7 @@ app.use(express.json())
 let scaleStream
 const processor = createCycleProcessor({
   store: scaleStore,
-  send: addTransactionPlant,
+  send: withLocalRecord(addTransactionPlant, insertTransaction),
   sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
   settleMs: config.scaleSettleMs,
   onStatus: (variant, status) => scaleStream.setStatus(variant, status)
